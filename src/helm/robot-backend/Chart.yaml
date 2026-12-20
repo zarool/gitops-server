@@ -1,0 +1,6 @@
+apiVersion: v2
+name: robot-backend
+description: Generic Helm chart for the robot-backend service
+type: application
+version: 0.1.0
+appVersion: "0.0.1"

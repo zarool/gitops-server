@@ -1,0 +1,127 @@
+nameOverride: ""
+fullnameOverride: ""
+
+image:
+  # TODO: set to your Harbor project path, e.g. <harbor-host>/<project>/webapp
+  repository: harbor.local/library/webapp
+  # Empty = Chart.appVersion. Never use "latest".
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# Name of an existing docker-registry Secret for Harbor (if the project is private)
+imagePullSecrets: []
+
+# HA default: >= 2 replicas (ignored when autoscaling.enabled=true)
+replicaCount: 2
+
+# Pod env, rendered as-is. Secrets: reference existing Secrets via env[].valueFrom.secretKeyRef.
+env: []
+#  - name: API_URL
+#    value: http://robot-backend
+
+# Non-secret config, mounted as env vars via envFrom (ConfigMap <fullname>)
+config: {}
+#  API_URL: http://robot-backend
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+ingress:
+  enabled: false
+  className: nginx
+  annotations: {}
+  hosts:
+    - host: webapp.local
+      paths:
+        - path: /
+          pathType: Prefix
+  # TLS is served by the ingress controller default certificate; set only for a dedicated cert.
+  tls: []
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 128Mi
+
+probes:
+  startup:
+    httpGet:
+      path: /
+      port: http
+    periodSeconds: 5
+    failureThreshold: 30
+  readiness:
+    httpGet:
+      path: /
+      port: http
+    periodSeconds: 10
+    failureThreshold: 3
+  liveness:
+    httpGet:
+      path: /
+      port: http
+    periodSeconds: 20
+    failureThreshold: 3
+
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 1
+    maxUnavailable: 0
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 80
+
+# Soft spread across nodes (ScheduleAnyway so a single-node k3s still schedules).
+# Use whenUnsatisfiable: DoNotSchedule on multi-node clusters.
+topologySpreadConstraints:
+  enabled: true
+  maxSkew: 1
+  topologyKey: kubernetes.io/hostname
+  whenUnsatisfiable: ScheduleAnyway
+
+serviceAccount:
+  create: true
+  automount: false
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+# Needed with readOnlyRootFilesystem
+volumes:
+  - name: tmp
+    emptyDir: {}
+volumeMounts:
+  - name: tmp
+    mountPath: /tmp
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
