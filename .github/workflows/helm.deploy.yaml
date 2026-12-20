@@ -9,6 +9,7 @@ env:
   TARGET_FOLDER: 'src/helm'
   CHART_REGISTRY: "harbor.cloud.worker"
   CHART_PROJECT: "local"
+  HARBOR_CA_FILE: "/certs/ca.crt"
 
 jobs:
   prepare:
@@ -70,7 +71,7 @@ jobs:
         env:
           HARBOR_USERNAME: ${{ secrets.HARBOR_USERNAME }}
           HARBOR_PASSWORD: ${{ secrets.HARBOR_PASSWORD }}
-        run: echo "$HARBOR_PASSWORD" | helm registry login ${{ env.CHART_REGISTRY }} -u "$HARBOR_USERNAME" --password-stdin
+        run: echo "$HARBOR_PASSWORD" | helm registry login ${{ env.CHART_REGISTRY }} --ca-file ${{ env.HARBOR_CA_FILE }} -u "$HARBOR_USERNAME" --password-stdin
 
       - name: Lint chart
         run: helm lint ./${{ matrix.path }}
@@ -81,5 +82,5 @@ jobs:
       - name: Push chart to Harbor
         run: |
           for pkg in ./dist/*.tgz; do
-            helm push "$pkg" oci://${{ env.CHART_REGISTRY }}/${{ env.CHART_PROJECT }}
+            helm push "$pkg" --ca-file ${{ env.HARBOR_CA_FILE }} oci://${{ env.CHART_REGISTRY }}/${{ env.CHART_PROJECT }}
           done
