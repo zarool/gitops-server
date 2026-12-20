@@ -93,7 +93,7 @@ template:
     containers:
     - name: runner
       #image: docker-registry:5000/local-server-runner:0.0.2
-      image: harbor.cloud.worker/local/runner:0.0.3
+      image: harbor.cloud.worker/local/runner:0.1-2.339.1
       command: ["/home/runner/run.sh"]
       env:
         - name: DOCKER_HOST
