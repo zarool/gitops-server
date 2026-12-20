@@ -29,7 +29,7 @@ template:
 
     initContainers:
     - name: init-dind-externals
-      image: harbor.cloud.worker/local/runner:0.0.3
+      image: harbor.cloud.worker/local/runner:0.1-2.339.1
       command: ["cp", "-r", "/home/runner/externals/.", "/home/runner/tmpDir/"]
       volumeMounts:
         - name: dind-externals
@@ -109,6 +109,9 @@ template:
           mountPath: /home/runner/_work
         - name: dind-sock
           mountPath: /var/run
+        - name: harbor-root-ca
+          mountPath: /certs
+          readOnly: true
 
     volumes:
     - name: work
