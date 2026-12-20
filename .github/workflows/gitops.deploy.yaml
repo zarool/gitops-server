@@ -1,4 +1,4 @@
-name: GitOps Helm
+name: GitOps Deployment
 
 on:
   push:
